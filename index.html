@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marching Orders — April 27, 2026</title>
+<style>
+  :root {
+    --navy: #1F2A44;
+    --blue: #2E4374;
+    --slate: #5A6B85;
+    --light: #F4F6FA;
+    --bg: #FAFBFD;
+    --accent: #F2A93B;
+    --green: #1B7A3A;
+    --green-bright: #25A14A;
+    --green-bg: #E1F2E5;
+    --red: #B83E3E;
+    --red-bg: #FBE5E5;
+    --yellow: #B58200;
+    --yellow-bg: #FFF6CC;
+    --gray: #94A0B5;
+    --border: #DDE3EE;
+    --archived: #6B7A93;
+    --archived-bg: #ECF0F6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--navy);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* HEADER */
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 18px 24px 14px;
+    position: sticky; top: 0; z-index: 50;
+    border-bottom: 3px solid var(--accent);
+  }
+  .head-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+  h1 .sub { font-weight: 400; color: #BFC8D9; font-size: 14px; margin-left: 10px; }
+  .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .who-label { font-size: 13px; color: #BFC8D9; margin-right: 4px; }
+  select.head-select, button.btn {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  select.head-select { padding-right: 28px; }
+  button.btn:hover, select.head-select:hover { background: rgba(255,255,255,0.20); border-color: rgba(255,255,255,0.4); }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--navy); font-weight: 600; }
+  button.btn.primary:hover { background: #FFC15A; border-color: #FFC15A; }
+  button.btn.danger { background: rgba(184,62,62,0.25); border-color: rgba(184,62,62,0.6); }
+  button.btn.danger:hover { background: rgba(184,62,62,0.45); }
+
+  .progress-wrap {
+    margin-top: 10px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #FFCB7E);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .progress-text { font-size: 13px; color: #BFC8D9; min-width: 200px; text-align: right; }
+  .progress-text strong { color: #fff; }
+
+  /* FILTERS */
+  .filters {
+    background: #fff;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 96px; z-index: 40;
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+  }
+  .filter-group { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .filter-label { font-size: 11px; color: var(--slate); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-right: 4px; }
+  .pill {
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--slate);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: var(--blue); color: var(--blue); }
+  .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .pill.add-pill { color: var(--accent); border-color: var(--accent); border-style: dashed; }
+  .pill.add-pill:hover { background: var(--accent); color: var(--navy); }
+
+  .search {
+    flex: 1;
+    min-width: 180px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--navy);
+    background: #fff;
+  }
+  .search:focus { outline: none; border-color: var(--blue); }
+
+  /* SECTIONS */
+  main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+  .section { margin-bottom: 30px; }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--slate);
+    padding: 8px 0 6px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-title.priority { color: var(--accent); border-bottom-color: var(--accent); }
+  .section-title.lemon { color: #5B9F4D; border-bottom-color: #5B9F4D; }
+  .section-title.archive { color: var(--archived); border-bottom-color: var(--archived); cursor: pointer; user-select: none; }
+  .section-count { font-weight: 500; font-size: 12px; color: var(--gray); }
+
+  /* ITEMS */
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    transition: all 0.12s;
+    position: relative;
+  }
+  .item:hover { border-color: var(--blue); background: #FCFDFE; box-shadow: 0 1px 3px rgba(31,42,68,0.06); }
+  .item.done { background: var(--green-bg); border-color: #BFE2C9; padding-bottom: 50px; }
+  .item.done .action { text-decoration: line-through; color: var(--slate); }
+  .item.done .notes-display { opacity: 0.6; }
+  .item.archived {
+    background: var(--archived-bg);
+    border-color: #C8D1E0;
+    padding-bottom: 12px;
+  }
+  .item.archived .action { text-decoration: line-through; color: var(--archived); }
+  .item.archived .notes-display { opacity: 0.5; }
+  .item.priority-row { border-left: 4px solid var(--accent); }
+
+  .check {
+    width: 22px; height: 22px;
+    flex-shrink: 0;
+    border: 2px solid var(--gray);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff;
+    margin-top: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+    color: transparent;
+  }
+  .check:hover { border-color: var(--blue); }
+  .item.done .check, .item.archived .check {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .item.archived .check {
+    background: var(--archived);
+    border-color: var(--archived);
+  }
+
+  .item-body { flex: 1; min-width: 0; }
+  .action {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.35;
+    margin-bottom: 3px;
+  }
+  .priority-row .action::before {
+    content: attr(data-priority-num);
+    display: inline-block;
+    background: var(--accent);
+    color: var(--navy);
+    font-weight: 800;
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 12px;
+    margin-right: 8px;
+  }
+  .notes-wrap { margin-top: 2px; }
+  .notes-display {
+    font-size: 13px;
+    color: var(--slate);
+    line-height: 1.4;
+    cursor: text;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    min-height: 20px;
+  }
+  .notes-display:hover { background: #FAFBFD; border-color: var(--border); }
+  .notes-display.placeholder { color: var(--gray); font-style: italic; }
+  .notes-edit {
+    width: 100%;
+    font-size: 13px;
+    color: var(--navy);
+    line-height: 1.4;
+    padding: 6px 8px;
+    border: 1px solid var(--blue);
+    border-radius: 4px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 60px;
+    background: #fff;
+  }
+  .notes-edit:focus { outline: none; border-color: var(--accent); }
+  .notes-attribution {
+    font-size: 11px;
+    color: var(--gray);
+    font-style: italic;
+    margin-top: 2px;
+    padding-left: 6px;
+  }
+  .notes-attribution strong { color: var(--blue); font-style: normal; font-weight: 600; }
+
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--light);
+    color: var(--slate);
+    white-space: nowrap;
+  }
+  .badge.section { background: #F0EBF5; color: #6B4A8A; }
+  .badge.due { background: #FFF6E5; color: var(--yellow); }
+  .badge.done-by {
+    background: var(--green);
+    color: #fff;
+  }
+
+  /* Editable badge selects */
+  .edit-select {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 22px 2px 8px;
+    border-radius: 10px;
+    border: 1px dashed transparent;
+    background: var(--light);
+    color: var(--slate);
+    font-family: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3e%3cpath fill='%2394A0B5' d='M0 0l5 6 5-6z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+    transition: border-color 0.12s;
+  }
+  .edit-select:hover { border-color: var(--blue); }
+  .edit-select:focus { outline: none; border-color: var(--accent); }
+  .edit-select.owner { background-color: #E8EEF5; color: var(--blue); }
+  .edit-select.priority.p0 { background-color: #FBE5E5; color: var(--red); }
+  .edit-select.priority.p1 { background-color: #FFF6E5; color: var(--yellow); }
+  .edit-select.priority.p2 { background-color: var(--light); color: var(--slate); }
+  .edit-select.priority.p3 { background-color: var(--light); color: var(--gray); }
+
+  /* Push-to-past-done button */
+  .push-past {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    background: var(--green-bright);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(37,161,74,0.25);
+    transition: all 0.15s;
+  }
+  .push-past:hover { background: #2DB857; box-shadow: 0 3px 6px rgba(37,161,74,0.4); transform: translateY(-1px); }
+  .push-past::before { content: "↓ "; font-weight: 700; }
+
+  .empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--gray);
+    font-style: italic;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: #fff;
+    padding: 10px 20px; border-radius: 6px;
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--gray);
+    font-size: 12px;
+  }
+
+  @media (max-width: 700px) {
+    .filters { top: 130px; padding: 10px 14px; gap: 10px; }
+    main { padding: 14px; }
+    h1 { font-size: 18px; }
+    h1 .sub { display: block; margin-left: 0; margin-top: 2px; }
+    .item.done { padding-bottom: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <h1>Marching Orders <span class="sub">Mon · April 27, 2026 · LA launch Tue 4/28 · Lemon Community Mon 5/4</span></h1>
+    <div class="head-actions">
+      <span class="who-label">Working as:</span>
+      <select id="who" class="head-select"></select>
+      <button class="btn" id="exportBtn" title="Copy current state to clipboard">Export</button>
+      <button class="btn" id="importBtn" title="Paste state from another device">Import</button>
+      <button class="btn danger" id="resetBtn" title="Clear all checks">Reset</button>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-text"><strong id="doneCount">0</strong> done · <strong id="archivedCount">0</strong> past · of <span id="totalCount">0</span> · <span id="donePct">0%</span></div>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="filter-group" id="sectionFilter">
+    <span class="filter-label">Section</span>
+  </div>
+  <div class="filter-group" id="ownerFilter">
+    <span class="filter-label">Owner</span>
+  </div>
+  <div class="filter-group" id="priorityFilter">
+    <span class="filter-label">Priority</span>
+  </div>
+  <div class="filter-group">
+    <button class="pill" id="hideDoneBtn">Hide done</button>
+    <button class="pill" id="myItemsBtn">Just mine</button>
+  </div>
+  <input type="text" class="search" id="search" placeholder="Search actions, owners, notes…">
+</div>
+
+<main id="list"></main>
+
+<footer>
+  Working document · State saves locally · Use Export/Import to sync between devices · LendAscend
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+// Server-push-ready: each item has stable id; state changes carry editor + timestamp
+// Swap localStorage calls for fetch() to your API when server lands.
+
+const ITEMS = [
+  // ── TODAY: priority punch list ──
+  { id: 't01', section: 'TODAY',     priority: 'P0', priorityNum: 1,  owner: 'Matt',             due: 'Mon 4/27',    action: "Jonathan — call on Chuck's deals for the developments",       notes: "Park City Dev / BlackRock + Fiddlers overlap. Pin terms + next-step asks. Today's call is the unlock for Active Deals." },
+  { id: 't02', section: 'TODAY',     priority: 'P0', priorityNum: 2,  owner: 'Matt',             due: 'Mon 4/27',    action: "Sam — call",                                                  notes: "Confirm SBA pipeline + active deals he wants routed through LA at launch." },
+  { id: 't03', section: 'TODAY',     priority: 'P0', priorityNum: 3,  owner: 'Matt',             due: 'Mon 4/27',    action: "Drea — call",                                                 notes: "Status check + handoffs heading into Tuesday's launch." },
+  { id: 't04', section: 'TODAY',     priority: 'P0', priorityNum: 4,  owner: 'Matt + Isabella',  due: 'Mon 4/27',    action: "Credit Suite vs Nation Credit vs VIP — DECIDE today",         notes: "~350 leads/mo for cards + working capital depend on this. Pick one, commit." },
+  { id: 't05', section: 'TODAY',     priority: 'P0', priorityNum: 5,  owner: 'Matt',             due: 'Mon 4/27',    action: "Sam Brody — onboard onto LA",                                 notes: "Send LA platform link + onboard. David rides with Sam — confirm with Matt if separate relationship." },
+  { id: 't06', section: 'TODAY',     priority: 'P0', priorityNum: 6,  owner: 'Matt',             due: 'Mon 4/27',    action: "Randall — onboard onto LA",                                   notes: "Onboard so all 6 deals (and future flow) route through the pipe, not email." },
+  { id: 't07', section: 'TODAY',     priority: 'P0', priorityNum: 7,  owner: 'Matt + Isabella',  due: 'Mon 4/27',    action: "Kendall — Referral Agreement (NOT platform access)",          notes: "Kendall gets a Referral Agreement, not viewable platform access." },
+  { id: 't08', section: 'TODAY',     priority: 'P0', priorityNum: 8,  owner: 'Matt + Isabella',  due: 'Mon 4/27',    action: "Refine all legal docs",                                       notes: "LemAccess, Broker, Borrower, Privacy/T&C, Lender, NDA, Referral. Launch-critical 3 must lock tonight." },
+  { id: 't09', section: 'TODAY',     priority: 'P0', priorityNum: 9,  owner: 'Matt + Isabella',  due: 'Mon 4/27',    action: "\"Powered by Lemon Marketing\" agreement",                    notes: "Modeled after existing consulting agreement (similar terms, faster sign). Confirm naming / co-brand language." },
+  { id: 't10', section: 'TODAY',     priority: 'P0', priorityNum: 10, owner: 'Matt',             due: 'Mon 4/27',    action: "Becky — touch base on closed deals",                          notes: "Check what she's closed since last touch. Update LA pipeline + post-Lendio independence comms." },
+  { id: 't11', section: 'TODAY',     priority: 'P0', priorityNum: 11, owner: 'Isabella',         due: 'Mon 4/27',    action: "Denise — payment follow-up",                                  notes: "Follow up on payment for closed deals. Get amount owed + path to collection on the calendar." },
+  { id: 't12', section: 'TODAY',     priority: 'P0', priorityNum: 12, owner: 'Isabella',         due: 'Mon 4/27 PM', action: "Josh — end-of-day touch base",                                notes: "EOD check-in. Walk through what got crossed off, what's still in motion for Tuesday launch." },
+  { id: 't13', section: 'TODAY',     priority: 'P0', priorityNum: 13, owner: 'All',              due: 'Mon 4/27',    action: "Push remaining marching orders",                              notes: "Continue through rest of list — anything below not blocked by EOD is fair game tonight." },
+
+  // ── LA / LEMON ACCESS LAUNCH (Tue 4/28) ──
+  { id: 'l01', section: 'Launch',    priority: 'P1', owner: 'Lexi',             due: 'Sun 4/26 EOD', action: "Lender build-out on LA — every Lendio-network lender loaded",  notes: "Contact info, product fit, cap rules. Daily Lexi ↔ Isabella check-in." },
+  { id: 'l02', section: 'Launch',    priority: 'P1', owner: 'Lexi + Isabella',  due: 'Mon 4/27',     action: "Flag $200K Lendio-capped lenders we hold uncapped",            notes: "Quiet revenue gap — surface these on LA first." },
+  { id: 'l03', section: 'Launch',    priority: 'P1', owner: 'Isabella',         due: 'Fri 4/24',     action: "Lender list + field mappings to Lexi",                         notes: "Verify nothing missed — should already be in flight." },
+  { id: 'l04', section: 'Launch',    priority: 'P0', owner: 'Matt + Isabella',  due: 'Mon 4/27',     action: "LemAccess agreement — scope, exclusivity, term, kill clauses, rev share", notes: "Launch-critical." },
+  { id: 'l05', section: 'Launch',    priority: 'P1', owner: 'Isabella',         due: '—',            action: "Midnight Club one-pager",                                       notes: "Done — leave-behind version live." },
+  { id: 'l06', section: 'Launch',    priority: 'P1', owner: 'Isabella',         due: '—',            action: "Fee structures one-pager",                                      notes: "Done — Starter + Integrated + payment processing." },
+  { id: 'l07', section: 'Launch',    priority: 'P1', owner: 'Matt + Isabella',  due: 'Mon 4/27',     action: "Broker onboarding email sequence",                              notes: "Finalize today." },
+  { id: 'l08', section: 'Launch',    priority: 'P1', owner: 'Matt + Isabella',  due: 'Mon 4/27',     action: "Outside-broker intake instructions",                            notes: "Finalize today." },
+  { id: 'l09', section: 'Launch',    priority: 'P1', owner: 'Matt + Isabella',  due: 'Tue 4/28 AM',  action: "Objection / FAQ sheet for the floor",                           notes: "" },
+  { id: 'l10', section: 'Launch',    priority: 'P1', owner: 'Matt',             due: 'Mon 4/27',     action: "Intake + routing protocol — channel, SLA, owner, escalation",  notes: "Document the actual flow. SBA → Sam; creative → Denise; mid-market core → us." },
+  { id: 'l11', section: 'Launch',    priority: 'P1', owner: 'Isabella',         due: 'Mon 4/27',     action: "Pre-launch comms (internal): Denise, Lexi, core team",         notes: "Internal lock-in + dry-run walkthrough." },
+  { id: 'l12', section: 'Launch',    priority: 'P1', owner: 'Isabella',         due: 'Tue 4/28 AM',  action: "Launch morning comms: brokers, Lendio, lender partners",       notes: "\"We're live\" note." },
+  { id: 'l13', section: 'Launch',    priority: 'P1', owner: 'All',              due: 'Tue–Fri',      action: "First week daily 15-min team sync",                             notes: "Status of every deal in." },
+  { id: 'l14', section: 'Launch',    priority: 'P0', owner: 'Denise',           due: 'Mon 4/27',     action: "Lemon leads in pipeline — John Thomas, Miguel onboarded",      notes: "MUST. First-touch scheduled." },
+  { id: 'l15', section: 'Launch',    priority: 'P1', owner: 'Denise',           due: 'Mon 4/27',     action: "Sam Cross — on-deck through Denise",                            notes: "" },
+  { id: 'l16', section: 'Launch',    priority: 'P0', owner: 'Matt + Isabella',  due: 'Mon 4/27',     action: "Referral structure for Lemon Access — defined, signed",        notes: "Deployable for launch." },
+  { id: 'l17', section: 'Launch',    priority: 'P0', owner: 'All',              due: 'Tue 4/28 8AM', action: "Launch Day 8AM — team sync, walkthrough, red-flag list",       notes: "" },
+  { id: 'l18', section: 'Launch',    priority: 'P0', owner: 'All',              due: 'Tue 4/28 9AM', action: "Launch Day 9AM — go-live comms; inbound triage begins",        notes: "" },
+  { id: 'l19', section: 'Launch',    priority: 'P0', owner: 'All',              due: 'Tue 4/28 5PM', action: "Launch Day 5PM — debrief: closed, broke, fix before Wed",      notes: "" },
+
+  // ── LEMON COMMUNITY LAUNCH (Mon 5/4) ──
+  { id: 'lc01', section: 'Lemon Community', priority: 'P0', owner: 'Matt + Isabella', due: 'Wed 4/29',  action: "Lemon Community member agreement / terms",                       notes: "Legal — what members sign on join. Builds off LemAccess + referral structure." },
+  { id: 'lc02', section: 'Lemon Community', priority: 'P0', owner: 'Matt + Isabella', due: 'Wed 4/29',  action: "Lemon Community pricing / membership tiers locked",              notes: "What does a member pay, what do they get, how does revenue flow back?" },
+  { id: 'lc03', section: 'Lemon Community', priority: 'P0', owner: 'Isabella',        due: 'Thu 4/30',  action: "Onboarding / intake flow defined",                               notes: "First-touch path: how a new member signs up → gets credentials → first deal." },
+  { id: 'lc04', section: 'Lemon Community', priority: 'P0', owner: 'Isabella',        due: 'Thu 4/30',  action: "First-cohort target list (who do we want in week 1?)",           notes: "Named list. Personal invites > broadcast." },
+  { id: 'lc05', section: 'Lemon Community', priority: 'P1', owner: 'Lexi + Isabella', due: 'Fri 5/1',   action: "Platform integration with LA — community access mapped",         notes: "What can a community member see/do on LA? Permissions tier." },
+  { id: 'lc06', section: 'Lemon Community', priority: 'P0', owner: 'Isabella',        due: 'Fri 5/1',   action: "Co-brand / 'Powered by' marketing materials",                    notes: "One-pager + email template + social. Tied to Powered-by-Lemon-Marketing agreement." },
+  { id: 'lc07', section: 'Lemon Community', priority: 'P1', owner: 'Matt + Isabella', due: 'Fri 5/1',   action: "Comms cascade for launch — internal then external",              notes: "Same shape as LA launch: dry-run, go-live, debrief." },
+  { id: 'lc08', section: 'Lemon Community', priority: 'P1', owner: 'All',             due: 'Sat 5/2',   action: "Pre-launch dry run with Denise + Lemon counterparty",            notes: "Walkthrough end-to-end. Find what's broken before Monday." },
+  { id: 'lc09', section: 'Lemon Community', priority: 'P0', owner: 'All',             due: 'Mon 5/4',   action: "Lemon Community LAUNCH DAY",                                     notes: "Go-live. Triage. 5PM debrief." },
+
+  // ── POST-BROCK ──
+  { id: 'b01', section: 'Post-Brock', priority: 'P2', owner: 'Isabella',        due: 'Mon 4/27',     action: "Write up pitch outcome internally",                             notes: "What was said, promised, committed (even if verbal)." },
+  { id: 'b02', section: 'Post-Brock', priority: 'P2', owner: 'Isabella + Matt', due: 'Mon 4/27',     action: "Internal debrief with Matt — signals; 2nd meeting or wait?",   notes: "" },
+  { id: 'b03', section: 'Post-Brock', priority: 'P2', owner: 'Matt + Isabella', due: 'On verbal yes',action: "Brock referral agreement — keep draft hot",                     notes: "Send within 24 hrs of verbal yes. Don't push." },
+  { id: 'b04', section: 'Post-Brock', priority: 'P2', owner: 'Matt',            due: 'Post-greenlight', action: "Tanner filter-calibration call",                              notes: "Do not book pre-greenlight." },
+  { id: 'b05', section: 'Post-Brock', priority: 'P2', owner: 'Matt',            due: 'Sun 4/26',     action: "48-hour soft follow-up if silent",                              notes: "One line, not a re-pitch." },
+  { id: 'b06', section: 'Post-Brock', priority: 'P2', owner: 'All',             due: 'Ongoing',      action: "Comms discipline — no other side channels to Brock",            notes: "One channel, one message." },
+
+  // ── BROKERS ──
+  { id: 'k01', section: 'Brokers',   priority: 'P1', owner: 'Denise',           due: 'Mon 4/27',     action: "Sam Cross — LA walkthrough via Denise",                         notes: "Pulls higher offers from lenders we hold." },
+  { id: 'k02', section: 'Brokers',   priority: 'P0', owner: 'Matt',             due: 'Mon 4/27',     action: "Sam Brody — onboard, Broker Agreement ready",                   notes: "Top of Matt's list." },
+  { id: 'k03', section: 'Brokers',   priority: 'P0', owner: 'Matt',             due: 'Mon 4/27',     action: "Randall Padilla — triage 6 deals, onboard onto LA",            notes: "Active flow — keep through pipe not email." },
+  { id: 'k04', section: 'Brokers',   priority: 'P1', owner: 'Matt',             due: 'Fri (close)',  action: "Scott Cohen — close $10M first-charge; onboard post-close",    notes: "$10M × 2% = $200K to Scott; pin our cut with Matt." },
+  { id: 'k05', section: 'Brokers',   priority: 'P0', owner: 'Matt + Isabella',  due: 'Mon 4/27',     action: "Kendall — Referral Agreement (NOT access)",                     notes: "Send today." },
+  { id: 'k06', section: 'Brokers',   priority: 'P1', owner: 'Matt + Isabella',  due: 'Mon 4/27',     action: "Denise — formalize broker-partner structure",                   notes: "Alongside Lemon launch." },
+  { id: 'k07', section: 'Brokers',   priority: 'P2', owner: 'Matt',             due: 'This week',    action: "Tre Brown — schedule call; pitch broker model",                 notes: "Moving from active conversation to pitch." },
+  { id: 'k08', section: 'Brokers',   priority: 'P1', owner: 'Matt',             due: 'This week',    action: "David — clarify role; with Sam Brody or standalone",            notes: "" },
+  { id: 'k09', section: 'Brokers',   priority: 'P2', owner: 'Matt',             due: 'This week',    action: "Ed — context fill: last name, source, product mix",             notes: "Before broker pitch lands." },
+  { id: 'k10', section: 'Brokers',   priority: 'P0', owner: 'Matt',             due: 'Mon 4/27',     action: "Jonathan — context fill (today's call!)",                       notes: "Last name + source. Today's call IS the context fill." },
+  { id: 'k11', section: 'Brokers',   priority: 'P2', owner: 'Isabella',         due: 'This week',    action: "Buy Box Cartel — entity, lead contact, thesis",                 notes: "Context fill before pitch." },
+
+  // ── ACTIVE DEALS ──
+  { id: 'd01', section: 'Active Deals', priority: 'P1', owner: 'Matt',          due: 'Fri 5/1?',     action: "Scott — $10M first charge close path",                          notes: "$10M × 2% = $200K to Scott; pin our exact cut." },
+  { id: 'd02', section: 'Active Deals', priority: 'P1', owner: 'Matt',          due: 'Mon 5/4',      action: "Scott — onboard onto LA post-close",                            notes: "" },
+  { id: 'd03', section: 'Active Deals', priority: 'P1', owner: 'Matt',          due: 'Ongoing',      action: "Chuck's deals — keep moving through normal flow",               notes: "Tie to Park City Dev where overlap (Jonathan call today)." },
+  { id: 'd04', section: 'Active Deals', priority: 'P1', owner: 'Matt',          due: 'Mon 4/27',     action: "Randall — triage 6 deals: filter / Denise / pass",              notes: "" },
+  { id: 'd05', section: 'Active Deals', priority: 'P1', owner: 'Isabella',     due: 'Ongoing',      action: "Park City — North Village (Heber City) $30M pod-hotel",         notes: "$20M across 2 phases; construction + takeout." },
+  { id: 'd06', section: 'Active Deals', priority: 'P1', owner: 'Isabella',     due: 'Ongoing',      action: "Park City — BlackRock Estates $30M / $23M payoff",              notes: "" },
+  { id: 'd07', section: 'Active Deals', priority: 'P1', owner: 'Isabella',     due: 'Ongoing',      action: "Park City — BlackRock Hotel ph 2–3",                            notes: "Top of mind." },
+  { id: 'd08', section: 'Active Deals', priority: 'P2', owner: 'Isabella',     due: 'Ongoing',      action: "Park City — #4 Fiddlers (~$40K/door, Arlington IL)",            notes: "Flight attendants; Chuck contact." },
+
+  // ── LEGAL DOCS / AGENCY STACK ──
+  // (All Ethan removed; Matt + Isabella own legal coordination per directive)
+  { id: 'g01', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Mon 4/27',     action: "LemAccess agreement",                                           notes: "Scope, exclusivity, term, kill clauses. Launch-critical." },
+  { id: 'g02', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Tue 4/28',     action: "Broker agreement (60/40 fee)",                                  notes: "Sam, Randall, Scott — primary onboarding doc." },
+  { id: 'g03', section: 'Legal Docs', priority: 'P1', owner: 'Matt + Isabella', due: 'Wed 4/29',     action: "Sub-broker agreement",                                          notes: "For brokers under our network — defines downstream economics." },
+  { id: 'g04', section: 'Legal Docs', priority: 'P1', owner: 'Matt + Isabella', due: 'Wed 4/29',     action: "Fee agreement",                                                 notes: "Standalone fee terms — used where 60/40 broker doesn't apply (one-off engagements)." },
+  { id: 'g05', section: 'Legal Docs', priority: 'P1', owner: 'Matt + Isabella', due: 'Wed 4/29',     action: "Consulting agreement",                                          notes: "Existing — confirm current version, model for Powered-by-Lemon-Marketing." },
+  { id: 'g06', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Tue 4/28',     action: "Borrower agreement — retainer mechanics ($2.5K / $5K)",         notes: "Scope of engagement." },
+  { id: 'g07', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Mon 4/27',     action: "Borrower referral agreement",                                   notes: "Borrower introduces a borrower — referral economics, distinct from broker referral." },
+  { id: 'g08', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Mon 4/27',     action: "Referral agreement (general — Kendall priority)",               notes: "Send to Kendall today." },
+  { id: 'g09', section: 'Legal Docs', priority: 'P1', owner: 'Matt + Isabella', due: 'Wed 4/29',     action: "Third-party / partner agreement",                               notes: "Used with Lemon, Lendio relationships, marketing partners." },
+  { id: 'g10', section: 'Legal Docs', priority: 'P1', owner: 'Matt + Isabella', due: 'Wed 4/29',     action: "Agency agreement",                                              notes: "Used when we act as agent on a deal vs principal." },
+  { id: 'g11', section: 'Legal Docs', priority: 'P1', owner: 'Matt + Isabella', due: 'Wed 4/29',     action: "Lender agreement",                                              notes: "Standardize lender-side onboarding." },
+  { id: 'g12', section: 'Legal Docs', priority: 'P1', owner: 'Matt + Isabella', due: 'Wed 4/29',     action: "NDA template",                                                  notes: "Standard pre-diligence." },
+  { id: 'g13', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Mon 4/27',     action: "Privacy Policy",                                                notes: "Required before external brokers use platform." },
+  { id: 'g14', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Mon 4/27',     action: "Terms & Conditions (T&C)",                                      notes: "Platform-wide. Ties to Privacy Policy." },
+  { id: 'g15', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Mon 4/27',     action: "Data collection policy",                                        notes: "What we collect, how, how long. Compliance backbone." },
+  { id: 'g16', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Mon 4/27',     action: "\"Powered by Lemon Marketing\" agreement",                      notes: "Modeled on existing consulting agreement." },
+  { id: 'g17', section: 'Legal Docs', priority: 'P0', owner: 'Matt + Isabella', due: 'Wed 4/29',     action: "Lemon Community member agreement",                              notes: "For 5/4 launch — what members sign on join." },
+  { id: 'g18', section: 'Legal Docs', priority: 'P2', owner: 'Matt + Isabella', due: 'On verbal yes',action: "Brock referral agreement (HOLDING)",                            notes: "Ready within 24 hrs of yes. Don't push." },
+
+  // ── MATT'S LIST ──
+  { id: 'm01', section: "Matt's List", priority: 'P1', owner: 'Matt',          due: 'This week',    action: "Pasadena Cap (and Boris)",                                       notes: "" },
+  { id: 'm02', section: "Matt's List", priority: 'P1', owner: 'Matt',          due: 'This week',    action: "Travis Prince (and cardonex)",                                   notes: "" },
+  { id: 'm03', section: "Matt's List", priority: 'P1', owner: 'Matt',          due: 'This week',    action: "Al Dillard",                                                     notes: "" },
+  { id: 'm04', section: "Matt's List", priority: 'P1', owner: 'Matt',          due: 'This week',    action: "Preston (old Pasadena)",                                         notes: "" },
+  { id: 'm05', section: "Matt's List", priority: 'P1', owner: 'Matt',          due: 'This week',    action: "Matt Albrechtson — pull in",                                     notes: "" },
+  { id: 'm06', section: "Matt's List", priority: 'P1', owner: 'Matt',          due: 'This week',    action: "Mark Boyd + referral",                                           notes: "" },
+  { id: 'm07', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Newtek — real reach-out or meme?",                               notes: "Decide first." },
+  { id: 'm08', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Speak with Danny Velez",                                         notes: "" },
+  { id: 'm09', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Speak with Ben Davis",                                           notes: "" },
+  { id: 'm10', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Speak with Bennet Babin and Cody (ex-Lend)",                     notes: "" },
+  { id: 'm11', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Cade Leonard and Jaden Lyn",                                     notes: "" },
+  { id: 'm12', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Daniel Godfrey, Sam Cirelli, Kaare Anderson, Rajesh, Davis (Quiq)", notes: "" },
+  { id: 'm13', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Work with Jared Richards",                                       notes: "" },
+  { id: 'm14', section: "Matt's List", priority: 'P3', owner: 'Matt',          due: 'This week',    action: "Maybe reach back out to Chad Rutledge",                          notes: "" },
+  { id: 'm15', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Alex Hanson — update + surface referrals",                       notes: "" },
+  { id: 'm16', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Levi McPherson and team",                                        notes: "" },
+  { id: 'm17', section: "Matt's List", priority: 'P1', owner: 'Matt',          due: 'This week',    action: "Prez — Monarch conversation",                                    notes: "Old relationships > new sourcing." },
+  { id: 'm18', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "John Anderson — status update",                                  notes: "Post-Lendio independence." },
+  { id: 'm19', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Mehdi — status update",                                          notes: "" },
+  { id: 'm20', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Candler Cook — status update",                                   notes: "" },
+  { id: 'm21', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Rick Roberts — status update",                                   notes: "" },
+  { id: 'm22', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Vance Twitchel (through Al)",                                    notes: "" },
+  { id: 'm23', section: "Matt's List", priority: 'P2', owner: 'Matt',          due: 'This week',    action: "Colin H — get him bringing leads",                               notes: "" },
+
+  // ── OPEN THREADS ──
+  { id: 'o01', section: 'Open Threads', priority: 'P1', owner: 'Isabella',     due: 'Daily',        action: "Lexi unblocked? Daily check",                                    notes: "What does she need from Isabella today?" },
+  { id: 'o02', section: 'Open Threads', priority: 'P2', owner: 'Matt + Isabella', due: 'This week', action: "Brock kickback % range we'll operate at",                        notes: "Define before he comes back with a number." },
+  { id: 'o03', section: 'Open Threads', priority: 'P1', owner: 'Matt + Isabella', due: 'This weekend', action: "Revenue threshold for the filter",                            notes: "Still unpinned. Lock with Matt." },
+  { id: 'o04', section: 'Open Threads', priority: 'P3', owner: 'Isabella',     due: 'Post-Brock',   action: "$7K payment-process / startup audacious offer",                  notes: "Revisit when Brock responds." },
+  { id: 'o05', section: 'Open Threads', priority: 'P2', owner: 'Matt',         due: 'This week',    action: "Monarch — book Prez sit-down",                                   notes: "Old relationships re-activated > sourcing new." },
+  { id: 'o06', section: 'Open Threads', priority: 'P3', owner: 'Matt',         due: 'Post-Brock',   action: "Clinton conversation (golf)",                                    notes: "Post-Brock, not before." },
+  { id: 'o07', section: 'Open Threads', priority: 'P1', owner: 'Isabella',     due: 'This week',    action: "Post-Lendio comms order — who hears first?",                     notes: "Order matters." },
+];
+
+// ============ STATE ============
+// State shape (server-push-ready):
+// {
+//   who: 'IK',
+//   items: {
+//     [id]: {
+//       done, doneBy, doneAt,
+//       archived, archivedBy, archivedAt,
+//       notes, notesBy, notesAt,
+//       owner, ownerBy, ownerAt,
+//       priority, priorityBy, priorityAt
+//     }
+//   },
+//   customOwners: ['Custom Person', ...]
+// }
+const STORAGE_KEY = 'lendascend_marching_orders_2026_04_27_v2';
+const SECTIONS = ['TODAY', 'Launch', 'Lemon Community', 'Post-Brock', 'Brokers', 'Active Deals', 'Legal Docs', "Matt's List", 'Open Threads'];
+const BASE_OWNERS = ['Isabella', 'Matt', 'Lexi', 'Denise', 'Josh', 'Buddy'];
+const COMBO_OWNERS = ['Matt + Isabella', 'Lexi + Isabella', 'Isabella + Matt', 'All'];
+const PRIORITIES = ['P0', 'P1', 'P2', 'P3'];
+const WHO_OPTIONS = [
+  { value: 'IK', label: 'Isabella (IK)' },
+  { value: 'MF', label: 'Matt (MF)' },
+  { value: 'LX', label: 'Lexi (LX)' },
+  { value: 'DN', label: 'Denise (DN)' },
+  { value: 'JF', label: 'Josh (JF)' },
+  { value: 'BD', label: 'Buddy (BD)' },
+];
+
+let state = loadState();
+let activeSection = 'all';
+let activeOwner = 'all';
+let activePriority = 'all';
+let hideDone = false;
+let myItemsOnly = false;
+let searchText = '';
+let archiveExpanded = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { who: 'IK', items: {}, customOwners: [] };
+    const parsed = JSON.parse(raw);
+    if (!parsed.customOwners) parsed.customOwners = [];
+    return parsed;
+  } catch (e) {
+    return { who: 'IK', items: {}, customOwners: [] };
+  }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function getItemState(id) {
+  return state.items[id] || {};
+}
+function getCurrentValue(item, field) {
+  const s = getItemState(item.id);
+  return s[field] !== undefined ? s[field] : item[field];
+}
+function setField(id, field, value) {
+  if (!state.items[id]) state.items[id] = {};
+  state.items[id][field] = value;
+  state.items[id][field + 'By'] = state.who;
+  state.items[id][field + 'At'] = Date.now();
+  saveState();
+}
+
+function whoLabel(code) {
+  const o = WHO_OPTIONS.find(x => x.value === code);
+  return o ? o.label.split(' (')[0] : code;
+}
+function whoCode(code) {
+  return code || '?';
+}
+
+function fmtTime(ts) {
+  if (!ts) return '';
+  return new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+// ============ RENDER ============
+function buildWhoSelect() {
+  const sel = document.getElementById('who');
+  WHO_OPTIONS.forEach(opt => {
+    const o = document.createElement('option');
+    o.value = opt.value;
+    o.textContent = opt.label;
+    sel.appendChild(o);
+  });
+  sel.value = state.who;
+}
+
+function buildFilters() {
+  const sf = document.getElementById('sectionFilter');
+  const of = document.getElementById('ownerFilter');
+  const pf = document.getElementById('priorityFilter');
+
+  function pill(label, value, group, container) {
+    const b = document.createElement('button');
+    b.className = 'pill' + (value === 'all' ? ' active' : '');
+    b.textContent = label;
+    b.dataset.value = value;
+    b.dataset.group = group;
+    b.addEventListener('click', () => {
+      if (group === 'section') activeSection = value;
+      else if (group === 'owner') activeOwner = value;
+      else if (group === 'priority') activePriority = value;
+      document.querySelectorAll(`.pill[data-group="${group}"]`).forEach(p => p.classList.remove('active'));
+      b.classList.add('active');
+      render();
+    });
+    container.appendChild(b);
+    return b;
+  }
+
+  pill('All', 'all', 'section', sf);
+  SECTIONS.forEach(s => pill(s, s, 'section', sf));
+  pill('All', 'all', 'owner', of);
+  BASE_OWNERS.forEach(o => pill(o, o, 'owner', of));
+  // Add "+ Add owner" button at the end of owner filter — adds to customOwners
+  const addBtn = document.createElement('button');
+  addBtn.className = 'pill add-pill';
+  addBtn.textContent = '+ Add owner';
+  addBtn.addEventListener('click', () => {
+    const name = prompt('New owner name:');
+    if (name && name.trim()) {
+      const trimmed = name.trim();
+      if (!state.customOwners.includes(trimmed) && !BASE_OWNERS.includes(trimmed)) {
+        state.customOwners.push(trimmed);
+        saveState();
+        // Insert pill before this button
+        const newPill = document.createElement('button');
+        newPill.className = 'pill';
+        newPill.textContent = trimmed;
+        newPill.dataset.value = trimmed;
+        newPill.dataset.group = 'owner';
+        newPill.addEventListener('click', () => {
+          activeOwner = trimmed;
+          document.querySelectorAll('.pill[data-group="owner"]').forEach(p => p.classList.remove('active'));
+          newPill.classList.add('active');
+          render();
+        });
+        of.insertBefore(newPill, addBtn);
+        showToast('Added "' + trimmed + '" — now appears in dropdowns');
+        render();
+      } else {
+        showToast('"' + trimmed + '" already exists');
+      }
+    }
+  });
+  of.appendChild(addBtn);
+
+  pill('All', 'all', 'priority', pf);
+  PRIORITIES.forEach(p => pill(p, p, 'priority', pf));
+}
+
+function matchesFilters(item) {
+  const owner = getCurrentValue(item, 'owner');
+  const priority = getCurrentValue(item, 'priority');
+  if (activeSection !== 'all' && item.section !== activeSection) return false;
+  if (activeOwner !== 'all' && !owner.includes(activeOwner)) return false;
+  if (activePriority !== 'all' && priority !== activePriority) return false;
+  const itemState = getItemState(item.id);
+  if (hideDone && (itemState.done || itemState.archived)) return false;
+  if (myItemsOnly) {
+    const me = whoLabel(state.who);
+    if (!owner.includes(me) && owner !== 'All') return false;
+  }
+  if (searchText) {
+    const s = searchText.toLowerCase();
+    const notes = getCurrentValue(item, 'notes');
+    const hay = (item.action + ' ' + notes + ' ' + owner + ' ' + item.section).toLowerCase();
+    if (!hay.includes(s)) return false;
+  }
+  return true;
+}
+
+function getAllOwnerOptions() {
+  return [...BASE_OWNERS, ...COMBO_OWNERS, ...state.customOwners];
+}
+
+function render() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  // Split into active (not archived) and archived
+  const filtered = ITEMS.filter(matchesFilters);
+  const active = filtered.filter(i => !getItemState(i.id).archived);
+  const archived = filtered.filter(i => getItemState(i.id).archived);
+
+  const grouped = {};
+  active.forEach(item => {
+    if (!grouped[item.section]) grouped[item.section] = [];
+    grouped[item.section].push(item);
+  });
+
+  if (active.length === 0 && archived.length === 0) {
+    list.innerHTML = '<div class="empty">No items match these filters.</div>';
+    updateProgress();
+    return;
+  }
+
+  SECTIONS.forEach(section => {
+    if (!grouped[section]) return;
+    const items = grouped[section];
+    const section_el = document.createElement('div');
+    section_el.className = 'section';
+    let titleClass = 'section-title';
+    if (section === 'TODAY') titleClass += ' priority';
+    else if (section === 'Lemon Community') titleClass += ' lemon';
+    const doneInSection = items.filter(i => getItemState(i.id).done || getItemState(i.id).archived).length;
+    const sectionLabel = section === 'TODAY' ? '→ TODAY (Priority Punch List)' :
+                         section === 'Lemon Community' ? '🍋 Lemon Community Launch — Mon May 4' :
+                         section;
+    section_el.innerHTML = `
+      <div class="${titleClass}">
+        <span>${sectionLabel}</span>
+        <span class="section-count">${doneInSection} / ${items.length} done</span>
+      </div>
+    `;
+    items.forEach(item => section_el.appendChild(renderItem(item)));
+    list.appendChild(section_el);
+  });
+
+  // Past Done section
+  if (archived.length > 0) {
+    const archSection = document.createElement('div');
+    archSection.className = 'section';
+    archSection.innerHTML = `
+      <div class="section-title archive" id="archiveToggle">
+        <span>${archiveExpanded ? '▼' : '▶'} Past Done · ${archived.length} item${archived.length !== 1 ? 's' : ''}</span>
+        <span class="section-count">click to ${archiveExpanded ? 'collapse' : 'expand'}</span>
+      </div>
+    `;
+    if (archiveExpanded) {
+      archived.forEach(item => archSection.appendChild(renderItem(item)));
+    }
+    archSection.querySelector('#archiveToggle').addEventListener('click', () => {
+      archiveExpanded = !archiveExpanded;
+      render();
+    });
+    list.appendChild(archSection);
+  }
+
+  updateProgress();
+}
+
+function renderItem(item) {
+  const div = document.createElement('div');
+  const itemState = getItemState(item.id);
+  const isDone = !!itemState.done;
+  const isArchived = !!itemState.archived;
+  div.className = 'item' + (isDone ? ' done' : '') + (isArchived ? ' archived' : '') + (item.section === 'TODAY' ? ' priority-row' : '');
+  div.dataset.id = item.id;
+
+  // Action
+  const action_el = document.createElement('div');
+  action_el.className = 'action';
+  if (item.priorityNum) action_el.dataset.priorityNum = item.priorityNum;
+  action_el.textContent = item.action;
+
+  // Notes (editable)
+  const notes_wrap = document.createElement('div');
+  notes_wrap.className = 'notes-wrap';
+  const currentNotes = getCurrentValue(item, 'notes');
+  const notesEdited = itemState.notes !== undefined && itemState.notes !== item.notes;
+
+  const notes_display = document.createElement('div');
+  notes_display.className = 'notes-display';
+  if (currentNotes) {
+    notes_display.textContent = currentNotes;
+  } else {
+    notes_display.classList.add('placeholder');
+    notes_display.textContent = 'Click to add a note…';
+  }
+  notes_display.title = 'Click to edit notes';
+  notes_display.addEventListener('click', (e) => {
+    e.stopPropagation();
+    enterNotesEdit(notes_wrap, item);
+  });
+  notes_wrap.appendChild(notes_display);
+
+  if (notesEdited && itemState.notesBy) {
+    const attr = document.createElement('div');
+    attr.className = 'notes-attribution';
+    attr.innerHTML = `note last edited by <strong>${whoLabel(itemState.notesBy)}</strong> · ${fmtTime(itemState.notesAt)}`;
+    notes_wrap.appendChild(attr);
+  }
+
+  // Meta row with editable badges
+  const meta = document.createElement('div');
+  meta.className = 'meta-row';
+
+  if (item.section !== 'TODAY') {
+    const sectionBadge = document.createElement('span');
+    sectionBadge.className = 'badge section';
+    sectionBadge.textContent = item.section;
+    meta.appendChild(sectionBadge);
+  }
+
+  // Owner — editable select
+  const ownerSel = document.createElement('select');
+  ownerSel.className = 'edit-select owner';
+  const currentOwner = getCurrentValue(item, 'owner');
+  buildOwnerSelectOptions(ownerSel, currentOwner);
+  ownerSel.title = 'Click to change owner';
+  ownerSel.addEventListener('click', e => e.stopPropagation());
+  ownerSel.addEventListener('change', e => {
+    e.stopPropagation();
+    const v = e.target.value;
+    if (v === '__add__') {
+      const name = prompt('New owner name:');
+      if (name && name.trim()) {
+        const trimmed = name.trim();
+        if (!state.customOwners.includes(trimmed) && !BASE_OWNERS.includes(trimmed) && !COMBO_OWNERS.includes(trimmed)) {
+          state.customOwners.push(trimmed);
+        }
+        setField(item.id, 'owner', trimmed);
+        showToast('Owner set to ' + trimmed);
+      } else {
+        // Reset to current
+        e.target.value = currentOwner;
+        return;
+      }
+    } else {
+      setField(item.id, 'owner', v);
+      showToast('Owner updated to ' + v);
+    }
+    render();
+  });
+  meta.appendChild(ownerSel);
+
+  // Due
+  const dueBadge = document.createElement('span');
+  dueBadge.className = 'badge due';
+  dueBadge.textContent = item.due;
+  meta.appendChild(dueBadge);
+
+  // Priority — editable select
+  const prioSel = document.createElement('select');
+  const currentPriority = getCurrentValue(item, 'priority');
+  prioSel.className = 'edit-select priority ' + currentPriority.toLowerCase();
+  PRIORITIES.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = p;
+    if (p === currentPriority) opt.selected = true;
+    prioSel.appendChild(opt);
+  });
+  prioSel.title = 'Click to change priority';
+  prioSel.addEventListener('click', e => e.stopPropagation());
+  prioSel.addEventListener('change', e => {
+    e.stopPropagation();
+    setField(item.id, 'priority', e.target.value);
+    showToast('Priority updated to ' + e.target.value);
+    render();
+  });
+  meta.appendChild(prioSel);
+
+  // Done-by badge
+  if ((isDone || isArchived)) {
+    const doneBadge = document.createElement('span');
+    doneBadge.className = 'badge done-by';
+    const by = isArchived ? itemState.archivedBy : itemState.doneBy;
+    const at = isArchived ? itemState.archivedAt : itemState.doneAt;
+    doneBadge.textContent = `${isArchived ? '✓✓' : '✓'} ${whoCode(by)}${at ? ' · ' + fmtTime(at) : ''}`;
+    meta.appendChild(doneBadge);
+  }
+
+  // Body
+  const body = document.createElement('div');
+  body.className = 'item-body';
+  body.appendChild(action_el);
+  body.appendChild(notes_wrap);
+  body.appendChild(meta);
+
+  // Checkbox
+  const check = document.createElement('div');
+  check.className = 'check';
+  check.innerHTML = (isDone || isArchived) ? '✓' : '';
+  check.title = isArchived ? 'Click to un-archive' : (isDone ? 'Click to un-check' : 'Click to mark done');
+  check.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDone(item.id);
+  });
+
+  div.appendChild(check);
+  div.appendChild(body);
+
+  // Push to Past Done button (only when done, not yet archived)
+  if (isDone && !isArchived) {
+    const pushBtn = document.createElement('button');
+    pushBtn.className = 'push-past';
+    pushBtn.textContent = 'Push to Past Done';
+    pushBtn.title = 'Move this to the archived list at the bottom';
+    pushBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      pushToPastDone(item.id);
+    });
+    div.appendChild(pushBtn);
+  }
+
+  return div;
+}
+
+function buildOwnerSelectOptions(sel, currentOwner) {
+  sel.innerHTML = '';
+  // Single owners
+  BASE_OWNERS.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o; opt.textContent = o;
+    if (o === currentOwner) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  // Custom owners
+  state.customOwners.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o; opt.textContent = o;
+    if (o === currentOwner) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  // Combos
+  const div1 = document.createElement('option');
+  div1.disabled = true; div1.textContent = '── combos ──';
+  sel.appendChild(div1);
+  COMBO_OWNERS.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o; opt.textContent = o;
+    if (o === currentOwner) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  // If currentOwner not yet in list (legacy), add it
+  if (currentOwner && ![...BASE_OWNERS, ...state.customOwners, ...COMBO_OWNERS].includes(currentOwner)) {
+    const opt = document.createElement('option');
+    opt.value = currentOwner; opt.textContent = currentOwner;
+    opt.selected = true;
+    sel.appendChild(opt);
+  }
+  // Add new
+  const div2 = document.createElement('option');
+  div2.disabled = true; div2.textContent = '──────────';
+  sel.appendChild(div2);
+  const addOpt = document.createElement('option');
+  addOpt.value = '__add__';
+  addOpt.textContent = '+ Add new owner…';
+  sel.appendChild(addOpt);
+}
+
+function enterNotesEdit(wrap, item) {
+  const currentNotes = getCurrentValue(item, 'notes') || '';
+  wrap.innerHTML = '';
+  const ta = document.createElement('textarea');
+  ta.className = 'notes-edit';
+  ta.value = currentNotes;
+  ta.placeholder = 'Add a note…';
+  wrap.appendChild(ta);
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+
+  let saved = false;
+  const save = () => {
+    if (saved) return; saved = true;
+    const newVal = ta.value.trim();
+    if (newVal !== (currentNotes || '').trim()) {
+      setField(item.id, 'notes', newVal);
+      showToast('Note saved · ' + whoLabel(state.who) + ' edited');
+    }
+    render();
+  };
+  ta.addEventListener('blur', save);
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { saved = true; render(); }
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save();
+  });
+}
+
+function toggleDone(id) {
+  const cur = getItemState(id);
+  if (cur.archived) {
+    // Un-archive: clear archived, keep done? clear all
+    delete state.items[id];
+  } else if (cur.done) {
+    // Un-check
+    state.items[id].done = false;
+    delete state.items[id].doneBy;
+    delete state.items[id].doneAt;
+  } else {
+    // Mark done
+    if (!state.items[id]) state.items[id] = {};
+    state.items[id].done = true;
+    state.items[id].doneBy = state.who;
+    state.items[id].doneAt = Date.now();
+  }
+  saveState();
+  render();
+}
+
+function pushToPastDone(id) {
+  if (!state.items[id]) state.items[id] = {};
+  state.items[id].archived = true;
+  state.items[id].archivedBy = state.who;
+  state.items[id].archivedAt = Date.now();
+  saveState();
+  showToast('Pushed to Past Done');
+  render();
+}
+
+function updateProgress() {
+  const total = ITEMS.length;
+  const done = ITEMS.filter(i => getItemState(i.id).done && !getItemState(i.id).archived).length;
+  const archived = ITEMS.filter(i => getItemState(i.id).archived).length;
+  const completed = done + archived;
+  const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('archivedCount').textContent = archived;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('donePct').textContent = pct + '%';
+}
+
+function showToast(msg, ms = 1800) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ============ INIT ============
+buildWhoSelect();
+buildFilters();
+// Re-add custom owners that may have been loaded
+state.customOwners.forEach(name => {
+  const of = document.getElementById('ownerFilter');
+  const addBtn = of.querySelector('.add-pill');
+  if (!of.querySelector(`.pill[data-value="${CSS.escape(name)}"]`)) {
+    const p = document.createElement('button');
+    p.className = 'pill';
+    p.textContent = name;
+    p.dataset.value = name;
+    p.dataset.group = 'owner';
+    p.addEventListener('click', () => {
+      activeOwner = name;
+      document.querySelectorAll('.pill[data-group="owner"]').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      render();
+    });
+    of.insertBefore(p, addBtn);
+  }
+});
+
+document.getElementById('who').addEventListener('change', e => {
+  state.who = e.target.value;
+  saveState();
+  render();
+});
+
+document.getElementById('hideDoneBtn').addEventListener('click', e => {
+  hideDone = !hideDone;
+  e.target.classList.toggle('active', hideDone);
+  render();
+});
+
+document.getElementById('myItemsBtn').addEventListener('click', e => {
+  myItemsOnly = !myItemsOnly;
+  e.target.classList.toggle('active', myItemsOnly);
+  render();
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  searchText = e.target.value;
+  render();
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const json = JSON.stringify(state, null, 2);
+  navigator.clipboard.writeText(json).then(
+    () => showToast('Copied — paste into Import on the other device'),
+    () => {
+      const w = window.open('', '_blank');
+      w.document.write('<pre>' + json.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])) + '</pre>');
+    }
+  );
+});
+
+document.getElementById('importBtn').addEventListener('click', () => {
+  const text = prompt('Paste exported state JSON:');
+  if (!text) return;
+  try {
+    const incoming = JSON.parse(text);
+    if (!incoming.items) throw new Error('invalid format');
+    // Merge items field-by-field, taking latest by *At timestamp per field
+    Object.keys(incoming.items).forEach(id => {
+      const cur = state.items[id] || {};
+      const inc = incoming.items[id];
+      const merged = { ...cur };
+      ['done', 'archived', 'notes', 'owner', 'priority'].forEach(field => {
+        const incAt = inc[field + 'At'] || 0;
+        const curAt = cur[field + 'At'] || 0;
+        if (inc[field] !== undefined && incAt >= curAt) {
+          merged[field] = inc[field];
+          merged[field + 'By'] = inc[field + 'By'];
+          merged[field + 'At'] = incAt;
+        }
+      });
+      state.items[id] = merged;
+    });
+    if (incoming.customOwners) {
+      incoming.customOwners.forEach(o => {
+        if (!state.customOwners.includes(o)) state.customOwners.push(o);
+      });
+    }
+    saveState();
+    location.reload();
+  } catch (e) {
+    showToast('Could not parse JSON');
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Clear all checks, edits, and custom owners? This only resets your local state.')) return;
+  state.items = {};
+  state.customOwners = [];
+  saveState();
+  location.reload();
+});
+
+render();
+
+// ─────────────────────────────────────────
+// SERVER PUSH READINESS
+// ─────────────────────────────────────────
+// To wire to a server, replace localStorage with fetch():
+//   loadState() → GET /api/marching-orders/state
+//   saveState() → PATCH /api/marching-orders/state with diff
+// State shape supports per-field attribution (who/when), enabling
+// last-write-wins or CRDT-style merging on the server side.
+// All edits already carry editor + timestamp, so the server can
+// drive a real-time activity feed without schema changes.
+</script>
+
+</body>
+</html>
